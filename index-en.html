@@ -326,6 +326,11 @@
     .tool-card.cta .btn-open { background-color: var(--acc); border-color: var(--acc); color: var(--ink); }
     .tool-card.cta .btn-open:active { background-color: var(--acc-light); border-color: var(--acc-light); }
     @media (hover: hover) and (pointer: fine) { .tool-card.cta .btn-open:hover { background-color: var(--acc-light); border-color: var(--acc-light); } }
+    /* Cierra la rejilla a todo el ancho (así no queda sola en la última fila): el marco vacío a la izquierda y el texto a la derecha */
+    .tool-card.cta { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .tool-card.cta .vista-cta { aspect-ratio: auto; min-height: 13rem; border-bottom: 0; border-right: 1px solid rgba(255, 255, 255, 0.08); }
+    .tool-card.cta .tool-body { justify-content: center; padding: 2rem 2.25rem; }
+    .tool-card.cta .tool-description { flex: 0 0 auto; max-width: 60ch; }
 
     /* ---- Formación: minijuegos ---- */
     .games-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
@@ -512,6 +517,9 @@
     }
     @media (max-width: 640px) {
       .tools-grid, .frentes { grid-template-columns: 1fr; }
+      .tool-card.cta { grid-template-columns: minmax(0, 1fr); }
+      .tool-card.cta .vista-cta { aspect-ratio: 16 / 10; min-height: 0; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+      .tool-card.cta .tool-body { padding: 1.5rem; }
       .frentes { row-gap: 2.5rem; }
     }
     @media (max-width: 480px) {
@@ -636,7 +644,7 @@
           <li><b>7 years</b> in risk management, control and internal audit</li>
           <li><b>6</b> sectors served</li>
           <li><b>ISO 31000 and COSO</b> as reference frameworks</li>
-          <li><b>8</b> live tools and mini-games</li>
+          <li><b>9</b> live tools and mini-games</li>
       </ul>
     </div>
   </section>
@@ -670,6 +678,7 @@
               <span class="prueba-tit">Try it</span>
               <button type="button" class="enlace" onclick="openTool('mapa3d', this)" aria-haspopup="dialog" aria-expanded="false">3D risk map</button>
               <button type="button" class="enlace" onclick="openTool('bowtie', this)" aria-haspopup="dialog" aria-expanded="false">Bow Tie</button>
+              <button type="button" class="enlace" onclick="openTool('interrelacion', this)" aria-haspopup="dialog" aria-expanded="false">Risk interconnections</button>
             </div>
           </li>
           <li class="frente">
@@ -748,6 +757,20 @@
         </article>
 
         <article class="tool-card">
+          <div class="vista" onclick="openTool('interrelacion', this.closest('.tool-card').querySelector('.btn-open'))">
+            <img src="herramientas/capturas/interrelacion.jpg" alt="Network of eight risks in a manufacturing chain: the failure of a critical supplier triggers a production stoppage and the domino effect runs three levels down to the loss of a key client" width="880" height="550" loading="lazy" decoding="async">
+          </div>
+          <div class="tool-body">
+            <div class="tool-category">Propagation analysis <span class="badge-demo">Demo</span></div>
+            <h3 class="tool-title">Risk Interconnections</h3>
+            <p class="tool-description prosa">The matrix rated each risk on its own, but in operations one risk drags others along. See what falls behind each risk and where a control cuts the most chains.</p>
+            <button type="button" class="btn-open" onclick="openTool('interrelacion', this)" aria-haspopup="dialog" aria-expanded="false">
+              Open tool
+            </button>
+          </div>
+        </article>
+
+        <article class="tool-card">
           <div class="vista" onclick="openTool('consolidador', this.closest('.tool-card').querySelector('.btn-open'))">
             <img src="herramientas/capturas/consolidador.jpg" alt="Register consolidated from three sample matrices: five-by-five heat map with the risks placed and their distribution by process" width="880" height="550" loading="lazy" decoding="async">
           </div>
@@ -795,7 +818,7 @@
           <div class="tool-body">
             <div class="tool-category">Bespoke</div>
             <h3 class="tool-title">Don’t see your case here?</h3>
-            <p class="tool-description prosa">These six came out of concrete needs. If yours is different, it probably yields to the same method: write to me and we will look at it.</p>
+            <p class="tool-description prosa">These seven came out of concrete needs. If yours is different, it probably yields to the same method: write to me and we will look at it.</p>
             <a class="btn-open" href="mailto:mmelendezgomez@gmail.com?subject=Contact%20from%20the%20portfolio">
               Send me an email
             </a>
@@ -967,6 +990,7 @@
       mapa3d: { title: "3D Risk Map", src: "herramientas/Mapa_Riesgos_3D_Demo.html" },
       matriz: { title: "Risk Register and Heat Map", src: "herramientas/Matriz_Riesgos_Demo.html" },
       bowtie: { title: "RiskVantage: Bow Tie", src: "herramientas/RiskVantage_Demo.html" },
+      interrelacion: { title: "Risk Interconnections", src: "herramientas/Interrelacion_Riesgos_Demo.html" },
       consolidador: { title: "Matrix Consolidator", src: "herramientas/Consolidador_Matrices_Demo.html" },
       apetito: { title: "Risk Appetite and Tolerance", src: "herramientas/Apetito_Demo.html" },
       muestreo: { title: "Working Papers and Control Testing", src: "herramientas/Papeles_Trabajo_Demo.html" },

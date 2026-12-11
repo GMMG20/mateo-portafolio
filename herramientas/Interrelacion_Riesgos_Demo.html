@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Interrelación de Riesgos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+/* Layout: encabezado de marca, introducción, la red de riesgos junto al efecto dominó y, debajo, dónde rinde más un control */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  /* Tinta y ámbar: la misma paleta del portafolio */
+  --ink:#14213d; --ink-2:#1c2b4d; --ink-soft:#eef1f6;
+  --acc:#e9a23b; --acc-light:#f2b84b; --acc-text:#9a6412; --acc-soft:#fdf3e1;
+  --paper:#faf8f3; --card:#ffffff;
+  --text:#1b2436; --muted:#4f5b70; --faint:#667085; --line:#e8e2d6; --field:#9c9384;
+  /* Roles en la red: la forma dice el rol y el color lo acompaña. Paleta validada para daltonismo sobre blanco */
+  --rol-puente:#b4372b; --rol-detonante:#00897b; --rol-receptor:#2f5c99; --rol-aislado:#6b7385;
+  --arista:#8a93a3;
+  --radius:14px; --radius-sm:8px;
+  --shadow-sm:0 1px 2px rgba(20,33,61,.05), 0 6px 16px -8px rgba(20,33,61,.12);
+  --serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--paper);}
+body{font-family:var(--sans);font-size:14px;line-height:1.55;color:var(--text);min-height:100vh;display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;}
+*:focus-visible{outline:3px solid var(--acc-text);outline-offset:2px;}
+.app-header *:focus-visible{outline-color:var(--acc-light);}
+.num{font-variant-numeric:tabular-nums;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* Encabezado */
+.app-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  min-height:58px;padding:9px 24px;background:var(--ink);border-bottom:1px solid rgba(255,255,255,.06);}
+.marca{display:flex;align-items:center;gap:12px;min-width:0;}
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 9px;border-radius:7px;
+  background:var(--acc);color:var(--ink);font-weight:700;font-size:14px;}
+.sep{flex:none;width:1px;height:28px;background:rgba(255,255,255,.18);}
+.app-name{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.2;color:#fff;}
+.app-tag{font-size:12.5px;line-height:1.3;color:#c9d2e3;}
+.volver{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:13px;padding:7px 12px;
+  border:1px solid rgba(255,255,255,.3);border-radius:var(--radius-sm);white-space:nowrap;}
+.volver:hover{border-color:var(--acc-light);color:var(--acc-light);}
+
+.wrap{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px;}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text);}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--acc);}
+
+/* Introducción: borde tinta, para no confundirla con un aviso */
+.intro{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:var(--radius-sm);
+  padding:14px 18px;box-shadow:var(--shadow-sm);}
+.intro p+p{margin-top:6px;font-size:14.5px;line-height:1.6;}
+.intro b{font-weight:600;color:var(--ink);}
+
+/* Tarjetas */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:20px 22px;min-width:0;}
+.card h2{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.3;color:var(--ink);}
+.hint{margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--muted);}
+
+/* Campos */
+label,.lab-campo{display:block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--text);}
+select{width:100%;min-height:44px;padding:0 30px 0 12px;font:inherit;font-size:14px;color:var(--text);background:#fff;
+  border:1px solid var(--field);border-radius:var(--radius-sm);-webkit-appearance:none;appearance:none;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2314213d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:12px 8px;}
+select:focus-visible{outline:3px solid var(--acc-text);outline-offset:1px;border-color:var(--ink);}
+
+/* Tablas */
+.tabla-wrap{position:relative;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{padding:10px 12px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  background:var(--paper);border-bottom:1px solid var(--line);}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:0;}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;}
+
+/* Aviso flotante */
+.toast{position:fixed;top:72px;right:20px;z-index:99;max-width:min(360px, calc(100vw - 32px));padding:11px 16px;border-radius:var(--radius-sm);
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);transition:opacity .3s;}
+.toast[hidden]{display:none;}
+
+/* Pie */
+footer{border-top:1px solid var(--line);}
+.pie{max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;
+  font-size:12.5px;color:var(--faint);}
+.pie b{font-weight:600;color:var(--text);}
+@media (max-width:640px){
+  .wrap{padding:16px;gap:16px;}
+  .app-header{padding:8px 16px;}
+  .app-tag{display:none;}
+  .volver .lbl{display:none;}
+  .card{padding:16px;}
+  .pie{padding:16px;}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+
+/* ---- Propio de esta herramienta ---- */
+.cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start;}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr);}}
+
+/* Cabecera de la red: título y filtro de consenso en una fila que se parte si no cabe */
+.cab-red{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;}
+.umbral{border:0;min-width:0;}
+.umbral legend{margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--text);}
+.segmentos{display:inline-flex;flex-wrap:wrap;border:1px solid var(--field);border-radius:var(--radius-sm);overflow:hidden;background:#fff;}
+.segmentos label{position:relative;margin:0;font-size:13px;font-weight:600;color:var(--ink);}
+.segmentos label+label{border-left:1px solid var(--line);}
+.segmentos input{position:absolute;opacity:0;width:1px;height:1px;}
+.segmentos span{display:flex;align-items:center;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap;
+  transition:background-color .15s ease, color .15s ease;}
+.segmentos input:checked + span{background:var(--ink);color:#fff;}
+.segmentos input:focus-visible + span{outline:3px solid var(--acc-text);outline-offset:-3px;}
+@media (hover:hover){.segmentos input:not(:checked) + span:hover{background:var(--paper);}}
+
+/* Lienzo de la red: el dibujo se calcula al ancho de su tarjeta (horizontal si cabe, vertical en celular) */
+.lienzo{margin-top:14px;}
+.lienzo svg{display:block;width:100%;height:auto;overflow:visible;}
+.nodo{cursor:pointer;outline:none;}
+.nodo .anillo-foco{fill:none;stroke:transparent;stroke-width:3;}
+.nodo:focus-visible .anillo-foco{stroke:var(--acc-text);}
+/* El nombre lleva un halo del color de la tarjeta: las flechas que pasan detrás no lo tapan */
+.nodo .nombre{font-family:var(--sans);font-size:12px;font-weight:600;fill:var(--text);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;}
+/* Fuera del efecto dominó, la figura se atenúa y el nombre pasa a gris (con contraste suficiente para leerse) */
+.nodo.apagado .figura{opacity:.3;}
+.nodo.apagado .nombre{fill:var(--faint);font-weight:500;}
+.arista{fill:none;}
+.arista.apagada{opacity:.14;}
+.nivel-badge circle{fill:var(--ink);}
+.nivel-badge text{font-family:var(--sans);font-size:12px;font-weight:700;fill:#fff;}
+.seleccion{fill:none;stroke:var(--acc);stroke-width:3.5;}
+@media (hover:hover){.nodo:hover .figura{filter:brightness(1.12);}}
+
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);}
+.leyenda > span{display:inline-flex;align-items:center;gap:7px;}
+.leyenda b{font-weight:600;color:var(--text);}
+.leyenda svg{flex:none;}
+
+/* Efecto dominó */
+.partida{margin-top:14px;}
+.resumen{margin-top:14px;font-size:14.5px;line-height:1.55;color:var(--text);}
+.resumen b{font-weight:600;color:var(--ink);}
+.niveles{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+.niveles li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:9px 12px;border-radius:var(--radius-sm);background:var(--paper);}
+.niveles .nv{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--ink);color:#fff;
+  font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
+.niveles .nvt{font-size:12px;font-weight:600;color:var(--muted);}
+.niveles .rs{font-size:13.5px;color:var(--text);}
+.control{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+.control h3{font-size:13.5px;font-weight:600;color:var(--ink);}
+.control p{margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--text);}
+
+/* Dónde rinde más un control */
+.rinde table{margin-top:14px;}
+.rinde td.rol{white-space:nowrap;}
+.rinde svg{vertical-align:-2px;margin-right:6px;}
+.rinde .rol-linea{display:none;margin-top:3px;font-size:12.5px;color:var(--muted);}
+.rinde tr.actual td{background:var(--acc-soft);}
+.rinde tr.actual td:first-child{box-shadow:inset 3px 0 0 var(--acc);}
+.rinde .total{margin-top:10px;font-size:13px;color:var(--muted);}
+/* En celular la tabla deja las dos cifras a la vista: el rol pasa a una segunda línea bajo el nombre */
+@media (max-width:560px){
+  .rinde th.op,.rinde td.op,.rinde th.col-rol,.rinde td.rol{display:none;}
+  .rinde .rol-linea{display:block;}
+  .rinde th,.rinde td{padding-left:8px;padding-right:8px;}
+}
+/* En los celulares más angostos el filtro ocupa todo el ancho con tres botones iguales, y la tabla cabe sin desplazarse */
+@media (max-width:400px){
+  .umbral{width:100%;}
+  .segmentos{display:flex;width:100%;}
+  .segmentos label{flex:1 1 0;}
+  .segmentos span{justify-content:center;padding:0 6px;text-align:center;}
+  .rinde th{text-transform:none;letter-spacing:0;}
+  .rinde td:first-child{-webkit-hyphens:auto;hyphens:auto;}
+}
+
+/* Dentro del visor del portafolio la cabecera oscura sobra: el visor ya muestra el nombre de la herramienta.
+   Se oculta solo a la vista; el título sigue disponible para los lectores de pantalla */
+.en-visor .app-header{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+.en-visor .toast{top:16px;}
+</style>
+<script>
+/* Abierta dentro de un iframe (el visor del portafolio), la herramienta oculta su cabecera; abierta por su URL, la conserva */
+if (window.self !== window.top) document.documentElement.classList.add('en-visor');
+</script>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="marca">
+    <span class="logo" aria-hidden="true">GMMG</span>
+    <span class="sep" aria-hidden="true"></span>
+    <div>
+      <h1 class="app-name">Interrelación de Riesgos</h1>
+      <p class="app-tag">Si un riesgo se materializa, ¿qué más se cae detrás?</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-label="Cómo funciona">
+    <p class="eyebrow">Cómo funciona</p>
+    <p>La matriz valora cada riesgo por separado. Aquí la cartera se ve como una red: cada flecha indica que un riesgo <b>aumenta la probabilidad o el impacto</b> de otro, y su grosor, qué parte del grupo reconoció esa relación en el taller (el <b>consenso</b>). Escoja un riesgo en la red para ver lo que arrastra detrás.</p>
+  </section>
+
+  <div class="cols">
+    <section class="card" aria-labelledby="t-red">
+      <div class="cab-red">
+        <div>
+          <h2 id="t-red">Red de riesgos</h2>
+          <p class="hint" id="h-red"></p>
+        </div>
+        <fieldset class="umbral">
+          <legend>Consenso mínimo</legend>
+          <div class="segmentos" id="umbral">
+            <label><input type="radio" name="umbral" value="0" checked><span>Todas</span></label>
+            <label><input type="radio" name="umbral" value="25"><span>25 % o más</span></label>
+            <label><input type="radio" name="umbral" value="60"><span>60 % o más</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="lienzo" id="lienzo"><svg id="red" role="group" aria-label="Red de riesgos: escoja un riesgo para ver su efecto dominó"></svg></div>
+      <div class="leyenda" id="leyenda"></div>
+      <ul class="sr" id="relaciones-sr" aria-label="Relaciones vigentes"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="t-domino">
+      <h2 id="t-domino">Efecto dominó</h2>
+      <div class="partida"><label for="partida">Riesgo de partida</label><select id="partida"></select></div>
+      <p class="resumen" id="resumen" aria-live="polite"></p>
+      <ol class="niveles" id="niveles"></ol>
+      <div class="control">
+        <h3>Si se controla en la fuente</h3>
+        <p id="control"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card rinde" aria-labelledby="t-rinde">
+    <h2 id="t-rinde">Dónde rinde más un control</h2>
+    <p class="hint">Un control en la fuente no evita que el riesgo ocurra, pero corta lo que viene después. La tabla compara cuántos riesgos arrastra la cartera completa con y sin cada control: arriba quedan los que más cadenas cortan.</p>
+    <div class="tabla-wrap" id="tabla"></div>
+    <p class="total" id="total"></p>
+  </section>
+</main>
+
+<div class="toast" id="aviso" role="status" aria-live="polite" hidden></div>
+
+<footer>
+  <div class="pie"><span><b>Mateo Meléndez</b> · Consultor de Riesgos Empresariales</span><span>Riesgos y consensos de ejemplo.</span></div>
+</footer>
+
+<script>
+function escH(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function $(id){ return document.getElementById(id); }
+var avisoT = null;
+function aviso(msg){
+  var t = $('aviso'); t.textContent = msg; t.hidden = false; t.style.opacity = '1';
+  clearTimeout(avisoT);
+  avisoT = setTimeout(function(){ t.style.opacity = '0'; avisoT = setTimeout(function(){ t.hidden = true; }, 320); }, 2600);
+}
+/* Abierta por su URL directa, la herramienta ofrece volver al portafolio; dentro del visor del portafolio sobra */
+(function(){
+  if (window.self !== window.top) return;
+  var a = document.createElement('a');
+  a.className = 'volver'; a.href = location.protocol === 'file:' ? '../Portafolio_Demo.html' : '../index.html'; a.setAttribute('aria-label', 'Volver al portafolio');
+  a.innerHTML = '←<span class="lbl"> Portafolio</span>';
+  document.querySelector('.app-header').appendChild(a);
+})();
+
+/* Cartera de ejemplo: una cadena de manufactura de 8 riesgos.
+   capa y carril fijan el lugar de cada riesgo en el dibujo (capa: de la causa a la consecuencia; carril: posición dentro de la capa).
+   El dibujo no cambia al filtrar por consenso: cambian las flechas y los roles, no el mapa mental */
+var RIESGOS = [
+  {id:'r7', nombre:'Rotación de personal especializado',   capa:0, carril:0},
+  {id:'r1', nombre:'Falla del proveedor crítico',          capa:0, carril:1},
+  {id:'r6', nombre:'Ciberataque a sistemas de operación',  capa:0, carril:2},
+  {id:'r2', nombre:'Interrupción de la producción',        capa:1, carril:1},
+  {id:'r8', nombre:'Sanción por incumplimiento normativo', capa:1, carril:2.1},
+  {id:'r3', nombre:'Incumplimiento de entregas',           capa:2, carril:0.55},
+  {id:'r5', nombre:'Deterioro reputacional',               capa:3, carril:1.55},
+  {id:'r4', nombre:'Pérdida de cliente clave',             capa:4, carril:0.9}
+];
+/* cons: porcentaje del grupo que reconoce que el origen aumenta la probabilidad o el impacto del destino */
+var RELACIONES = [
+  {o:'r1', d:'r2', cons:82}, {o:'r6', d:'r2', cons:76}, {o:'r7', d:'r2', cons:41},
+  {o:'r2', d:'r3', cons:88}, {o:'r3', d:'r4', cons:69}, {o:'r3', d:'r5', cons:54},
+  {o:'r5', d:'r4', cons:47}, {o:'r6', d:'r8', cons:31}, {o:'r2', d:'r5', cons:18}
+];
+var ROLES = {
+  puente:    {t:'Puente',    c:'var(--rol-puente)',    d:'recibe y propaga: ahí un control corta la cadena por la mitad'},
+  detonante: {t:'Detonante', c:'var(--rol-detonante)', d:'dispara otros y nadie lo dispara'},
+  receptor:  {t:'Receptor',  c:'var(--rol-receptor)',  d:'acumula consecuencias y no propaga'},
+  aislado:   {t:'Aislado',   c:'var(--rol-aislado)',   d:'sin relaciones con el consenso escogido'}
+};
+var UMBRAL_TEXTO = {
+  0:  'Todas las relaciones registradas en el taller.',
+  25: 'Sin las relaciones que reconoció menos de una cuarta parte del grupo: el mismo corte del mapa de interconexiones del Global Risks Report.',
+  60: 'Solo las relaciones que reconoce la mayoría del grupo.'
+};
+var umbral = 0, seleccion = 'r1';
+
+function rie(id){ for(var i=0;i<RIESGOS.length;i++){ if(RIESGOS[i].id===id) return RIESGOS[i]; } return null; }
+/* Todo el análisis usa el mismo conjunto de relaciones: lo dibujado y lo calculado nunca se contradicen */
+function rels(){ return RELACIONES.filter(function(e){ return e.cons>=umbral; }); }
+function salida(id){ return rels().filter(function(e){ return e.o===id; }); }
+function entrada(id){ return rels().filter(function(e){ return e.d===id; }); }
+function conexiones(id){ return salida(id).length + entrada(id).length; }
+/* Influencia: total de relaciones del riesgo, en los dos sentidos, ponderado por el consenso. Es el tamaño del nodo */
+function influencia(id){ var t=0; rels().forEach(function(e){ if(e.o===id||e.d===id) t+=e.cons/100; }); return t; }
+function rolDe(id){
+  var s=salida(id).length, e=entrada(id).length;
+  if(!s && !e) return 'aislado';
+  if(s && e)   return 'puente';
+  return s ? 'detonante' : 'receptor';
+}
+/* Propagación por niveles desde un riesgo, sin repetir riesgos. «cortado» deja de propagar (control en la fuente) */
+function cascada(id, cortado){
+  var vistos={}, niveles=[], actual=[id];
+  vistos[id]=true;
+  while(actual.length && niveles.length<8){
+    var sig=[];
+    actual.forEach(function(x){
+      if(x===cortado) return;
+      salida(x).forEach(function(e){ if(!vistos[e.d]){ vistos[e.d]=true; sig.push(e.d); } });
+    });
+    if(sig.length) niveles.push(sig);
+    actual=sig;
+  }
+  return niveles;
+}
+function alcance(id, cortado){ return cascada(id, cortado).reduce(function(a,n){ return a+n.length; }, 0); }
+function alcanceTotal(cortado){ return RIESGOS.reduce(function(a,r){ return a+alcance(r.id, cortado); }, 0); }
+/* Qué cambia en la cartera completa si un riesgo deja de propagar: solo cuentan los riesgos cuya propia cadena se acorta */
+function compararControl(id){
+  var beneficiados=[];
+  RIESGOS.forEach(function(r){
+    if(r.id===id) return;
+    var antes=alcance(r.id), despues=alcance(r.id, id);
+    if(despues<antes) beneficiados.push({nombre:r.nombre, antes:antes, despues:despues});
+  });
+  beneficiados.sort(function(a,b){ return (b.antes-b.despues)-(a.antes-a.despues); });
+  var antes=alcanceTotal(), despues=alcanceTotal(id);
+  return {antes:antes, despues:despues, evita:antes-despues, propio:alcance(id), beneficiados:beneficiados};
+}
+
+/* ---------- Dibujo ---------- */
+function forma(rol, x, y, rad, color, clase){
+  var c = ' fill="'+color+'"'+(clase?' class="'+clase+'"':'');
+  if(rol==='puente')    return '<polygon points="'+x+','+(y-rad)+' '+(x+rad)+','+y+' '+x+','+(y+rad)+' '+(x-rad)+','+y+'"'+c+'/>';
+  if(rol==='detonante') return '<polygon points="'+x+','+(y-rad)+' '+(x+rad*0.95)+','+(y+rad*0.75)+' '+(x-rad*0.95)+','+(y+rad*0.75)+'"'+c+'/>';
+  if(rol==='receptor')  return '<rect x="'+(x-rad*0.82)+'" y="'+(y-rad*0.82)+'" width="'+(rad*1.64)+'" height="'+(rad*1.64)+'" rx="3"'+c+'/>';
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+(rad*0.88)+'"'+c+'/>';
+}
+function iconoRol(rol){ return '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">'+forma(rol,7,7,6,ROLES[rol].c)+'</svg>'; }
+/* Parte el nombre en renglones de hasta «max» caracteres, sin cortar palabras */
+function renglones(txt, max){
+  var out=[], linea='';
+  String(txt).split(' ').forEach(function(p){
+    if(!linea) linea=p;
+    else if((linea+' '+p).length<=max) linea+=' '+p;
+    else { out.push(linea); linea=p; }
+  });
+  if(linea) out.push(linea);
+  return out;
+}
+function dibujar(){
+  var svg=$('red'), W=Math.max(280, Math.round($('lienzo').clientWidth));
+  var horizontal = W>=560;
+  /* Horizontal: las capas van de izquierda a derecha. Vertical (celular): de arriba abajo, con los carriles en columnas */
+  var padX = horizontal ? 64 : 52, maxTxt = horizontal ? (W>=820 ? 20 : 16) : 13;
+  var H, pos={};
+  if(horizontal){
+    var pasoX=(W-2*padX)/4, pasoY=122, top=44;
+    H = top + 2.1*pasoY + 90;
+    RIESGOS.forEach(function(r){ pos[r.id]={x:padX+r.capa*pasoX, y:top+r.carril*pasoY}; });
+  } else {
+    var pasoCol=(W-2*padX)/2, pasoFila=128, top0=34;
+    H = top0 + 4*pasoFila + 92;
+    RIESGOS.forEach(function(r){ pos[r.id]={x:padX+Math.min(r.carril,2)*pasoCol, y:top0+r.capa*pasoFila}; });
+  }
+  svg.setAttribute('viewBox','0 0 '+W+' '+Math.round(H));
+  svg.setAttribute('width', W); svg.setAttribute('height', Math.round(H));
+
+  var maxInf=Math.max.apply(null,[0.01].concat(RIESGOS.map(function(r){ return influencia(r.id); })));
+  var radio={};
+  /* Tamaño = influencia. Va de 14 a 26 px de radio (de 13 a 22 en el dibujo vertical, más angosto) */
+  RIESGOS.forEach(function(r){ radio[r.id]=(horizontal?14:13)+Math.round((horizontal?12:9)*(influencia(r.id)/maxInf)); });
+
+  /* Nivel de cada riesgo en el efecto dominó del riesgo de partida (el de partida es el nivel 0) */
+  var niveles=cascada(seleccion), nivelDe={}, enCadena={};
+  enCadena[seleccion]=true; nivelDe[seleccion]=0;
+  niveles.forEach(function(n,i){ n.forEach(function(id){ nivelDe[id]=i+1; enCadena[id]=true; }); });
+
+  var s='<defs>'+
+    '<marker id="fl-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a93a3"/></marker>'+
+    '<marker id="fl-t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14213d"/></marker>'+
+    '</defs>';
+  /* Flechas primero, para que queden bajo los nodos. Se acortan hasta el borde de cada figura */
+  rels().forEach(function(e){
+    var a=pos[e.o], b=pos[e.d], dx=b.x-a.x, dy=b.y-a.y, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
+    var x1=a.x+ux*(radio[e.o]+4), y1=a.y+uy*(radio[e.o]+4), x2=b.x-ux*(radio[e.d]+7), y2=b.y-uy*(radio[e.d]+7);
+    var mx=(x1+x2)/2 - uy*L*0.06, my=(y1+y2)/2 + ux*L*0.06;   /* curva leve, siempre hacia el mismo lado */
+    /* Se resalta la flecha que lleva el efecto de un nivel al siguiente */
+    var activa = enCadena[e.o] && enCadena[e.d] && nivelDe[e.d]===nivelDe[e.o]+1;
+    var ancho = e.cons>=60 ? 3 : (e.cons>=25 ? 2 : 1.5);
+    s+='<path class="arista'+(activa?'':' apagada')+'" d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'" '+
+       'stroke="'+(activa?'#14213d':'#8a93a3')+'" stroke-width="'+ancho+'"'+(e.cons<25?' stroke-dasharray="4 3"':'')+' marker-end="url(#fl-'+(activa?'t':'g')+')">'+
+       '<title>'+escH(rie(e.o).nombre)+' aumenta '+escH(rie(e.d).nombre)+': '+e.cons+' % de consenso</title></path>';
+  });
+  RIESGOS.forEach(function(r){
+    var p=pos[r.id], rad=radio[r.id], rol=rolDe(r.id), sel=r.id===seleccion, apagado=!enCadena[r.id];
+    var lineas=renglones(r.nombre, maxTxt), ty=p.y+rad+16;
+    var etiqueta=r.nombre+': '+ROLES[rol].t.toLowerCase()+', '+conexiones(r.id)+(conexiones(r.id)===1?' conexión':' conexiones')+
+      (sel ? '. Es el riesgo de partida' : (enCadena[r.id] ? '. Nivel '+nivelDe[r.id]+' del efecto dominó' : ''))+'. Ver su efecto dominó';
+    s+='<g class="nodo'+(apagado?' apagado':'')+'" data-id="'+r.id+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+escH(etiqueta)+'">'+
+       '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+Math.max(24, rad+6)+'" fill="transparent"/>'+
+       (sel ? '<circle class="seleccion" cx="'+p.x+'" cy="'+p.y+'" r="'+(rad+6)+'"/>' : '')+
+       '<circle class="anillo-foco" cx="'+p.x+'" cy="'+p.y+'" r="'+(rad+(sel?11:6))+'"/>'+
+       forma(rol, p.x, p.y, rad, ROLES[rol].c, 'figura')+
+       (!sel && nivelDe[r.id] ? '<g class="nivel-badge" aria-hidden="true"><circle cx="'+(p.x+rad*0.78)+'" cy="'+(p.y-rad*0.78)+'" r="10"/>'+
+         '<text x="'+(p.x+rad*0.78)+'" y="'+(p.y-rad*0.78+4)+'" text-anchor="middle">'+nivelDe[r.id]+'</text></g>' : '')+
+       '<text class="nombre" text-anchor="middle" aria-hidden="true">'+lineas.map(function(l,i){
+         return '<tspan x="'+p.x+'" y="'+(ty+i*15)+'">'+escH(l)+'</tspan>'; }).join('')+'</text>'+
+       '</g>';
+  });
+  svg.innerHTML=s;
+}
+
+function pintarLeyenda(){
+  $('leyenda').innerHTML = Object.keys(ROLES).map(function(k){
+    return '<span>'+iconoRol(k)+'<span><b>'+ROLES[k].t+'</b>: '+ROLES[k].d+'</span></span>';
+  }).join('')+
+  '<span><svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M1 5 H29" stroke="#8a93a3" stroke-width="3"/></svg>'+
+    '<span>Más grueso, más consenso. Punteada: menos de 25 %. El tamaño del riesgo es su influencia en la red.</span></span>';
+}
+function pintarRelacionesSR(){
+  $('relaciones-sr').innerHTML = rels().map(function(e){
+    return '<li>'+escH(rie(e.o).nombre)+' aumenta la probabilidad o el impacto de '+escH(rie(e.d).nombre)+' ('+e.cons+' % de consenso)</li>';
+  }).join('');
+}
+function pintarDomino(){
+  var r=rie(seleccion), niveles=cascada(seleccion), n=alcance(seleccion), rol=rolDe(seleccion), otros=RIESGOS.length-1;
+  if(n){
+    $('resumen').innerHTML='«'+escH(r.nombre)+'» arrastra <b>'+n+' de los otros '+otros+' riesgos</b>, en '+niveles.length+(niveles.length===1?' nivel.':' niveles.');
+    $('niveles').innerHTML=niveles.map(function(nv,i){
+      return '<li><span class="nv">'+(i+1)+'</span><div><div class="nvt">Nivel '+(i+1)+'</div><div class="rs">'+
+        nv.map(function(id){ return escH(rie(id).nombre); }).join(', ')+'</div></div></li>';
+    }).join('');
+  } else {
+    $('resumen').innerHTML='«'+escH(r.nombre)+'» no arrastra a ningún otro riesgo: <b>su efecto queda contenido</b>.'+
+      (rol==='receptor' ? ' Es un receptor: acumula las consecuencias de otros.' : ' Con este consenso no tiene relaciones.');
+    $('niveles').innerHTML='';
+  }
+  var c=compararControl(seleccion), t;
+  if(!c.propio){
+    t='No cambia el resto de la red, porque este riesgo no propaga. Aquí rinden más los controles que reducen su impacto.';
+  } else if(!c.beneficiados.length){
+    t='Corta su propia cadena: deja de arrastrar '+c.propio+(c.propio===1?' riesgo':' riesgos')+'. No acorta la de ningún otro, porque ninguna otra cadena pasa por él.';
+  } else {
+    t='No evita que ocurra, pero la cartera completa pasa de arrastrar '+c.antes+' riesgos a '+c.despues+'. Además de la suya, se acortan las cadenas de '+
+      c.beneficiados.map(function(b){ return escH(b.nombre)+' (de '+b.antes+' a '+b.despues+')'; }).join(', ')+'.';
+  }
+  $('control').innerHTML=t;
+}
+function pintarTabla(){
+  var filas=RIESGOS.map(function(r){ var c=compararControl(r.id); return {r:r, rol:rolDe(r.id), con:conexiones(r.id), alc:alcance(r.id), evita:c.evita}; });
+  filas.sort(function(a,b){ return (b.evita-a.evita) || (b.alc-a.alc) || a.r.nombre.localeCompare(b.r.nombre,'es'); });
+  $('tabla').innerHTML='<table><caption class="sr">Riesgos ordenados por lo que evita un control en la fuente</caption><thead><tr>'+
+    '<th scope="col">Riesgo</th><th scope="col" class="col-rol">Rol</th><th scope="col" class="n op">Conexiones</th><th scope="col" class="n">Arrastra</th><th scope="col" class="n">Evita un control</th></tr></thead><tbody>'+
+    filas.map(function(f){
+      return '<tr'+(f.r.id===seleccion?' class="actual"':'')+'><td>'+escH(f.r.nombre)+'<span class="rol-linea">'+iconoRol(f.rol)+ROLES[f.rol].t+'</span></td><td class="rol">'+iconoRol(f.rol)+ROLES[f.rol].t+'</td>'+
+        '<td class="n op">'+f.con+'</td><td class="n">'+f.alc+'</td><td class="n">'+f.evita+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  var tot=alcanceTotal();
+  $('total').textContent='Con este consenso, la cartera completa arrastra '+tot+' riesgos: la suma de lo que arrastra cada uno.';
+}
+function pintar(){
+  $('h-red').textContent=UMBRAL_TEXTO[umbral];
+  dibujar(); pintarRelacionesSR(); pintarDomino(); pintarTabla();
+}
+function escoger(id, desdeRed){
+  seleccion=id; $('partida').value=id; pintar();
+  if(desdeRed){ var g=document.querySelector('.nodo[data-id="'+id+'"]'); if(g) g.focus(); }
+}
+
+$('partida').innerHTML=RIESGOS.map(function(r){ return '<option value="'+r.id+'">'+escH(r.nombre)+'</option>'; }).join('');
+$('partida').value=seleccion;
+$('partida').addEventListener('change', function(){ escoger(this.value, false); });
+$('red').addEventListener('click', function(e){ var g=e.target.closest('.nodo'); if(g) escoger(g.dataset.id, true); });
+$('red').addEventListener('keydown', function(e){
+  var g=e.target.closest('.nodo'); if(!g) return;
+  if(e.key==='Enter' || e.key===' '){ e.preventDefault(); escoger(g.dataset.id, true); }
+});
+$('umbral').addEventListener('change', function(e){
+  umbral=parseInt(e.target.value,10); pintar();
+  var n=rels().length;
+  aviso('Con '+(umbral ? 'consenso de '+umbral+' % o más' : 'todas las relaciones')+' quedan '+n+' de '+RELACIONES.length+' relaciones.');
+});
+pintarLeyenda(); pintar();
+/* El dibujo se rehace al cambiar el ancho de la tarjeta (ventana, visor del portafolio o giro del celular) */
+if('ResizeObserver' in window){
+  var anchoPrevio=0;
+  new ResizeObserver(function(ent){
+    var w=Math.round(ent[0].contentRect.width);
+    if(w && w!==anchoPrevio){ anchoPrevio=w; dibujar(); }
+  }).observe($('lienzo'));
+} else { window.addEventListener('resize', dibujar); }
+</script>
+</body>
+</html>
