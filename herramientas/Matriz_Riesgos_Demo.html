@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Matriz de Riesgos de Procesos</title>
+<title>Registro de Riesgos y Mapa de Calor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,500&display=swap" rel="stylesheet">
@@ -84,6 +84,9 @@ body{font-family:var(--sans);font-size:14px;line-height:1.55;color:var(--text);m
 label,.lab-campo{display:block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--text);}
 input,select{width:100%;min-height:42px;padding:0 12px;font:inherit;font-size:14px;color:var(--text);background:#fff;
   border:1px solid var(--field);border-radius:var(--radius-sm);}
+select{-webkit-appearance:none;appearance:none;padding-right:30px;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2314213d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:12px 8px;}
 input:focus-visible,select:focus-visible{outline:3px solid var(--acc-text);outline-offset:1px;border-color:var(--ink);}
 .ayuda-campo{margin-top:5px;font-size:12px;line-height:1.45;color:var(--faint);}
 
@@ -144,11 +147,11 @@ footer{border-top:1px solid var(--line);}
 /* Mapa de calor */
 .heat{border-collapse:separate;border-spacing:5px;width:auto;margin:14px auto 0;font-size:12px;}
 .heat td{border:0;padding:0;}
-.heat th{padding:0 6px;background:none;border:0;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;}
+.heat th{padding:0 4px;background:none;border:0;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;}
 .heat th b{font-weight:700;color:var(--ink);}
 .heat th.fila{text-align:right;}
 .heat th.col{padding-top:4px;text-align:center;vertical-align:top;line-height:1.35;}
-.heat td.c{position:relative;width:76px;height:56px;padding:4px;text-align:center;border-radius:var(--radius-sm);background:var(--z);color:var(--ink);}
+.heat td.c{position:relative;width:64px;height:56px;padding:4px;text-align:center;border-radius:var(--radius-sm);background:var(--z);color:var(--ink);}
 .heat td.c.oscuro{color:#fff;}
 .zn{display:block;font-size:11px;font-weight:700;line-height:1.2;}
 .pi{display:block;margin-top:2px;font-size:10.5px;font-weight:600;opacity:.78;}
@@ -161,6 +164,20 @@ footer{border-top:1px solid var(--line);}
 .leyenda span{display:inline-flex;align-items:center;gap:6px;}
 .leyenda i{width:12px;height:12px;border-radius:4px;background:var(--z);}
 @media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr);}}
+/* El mapa se ajusta al ancho de su tarjeta, no al de la ventana: así cabe completo también dentro del visor del portafolio.
+   Si la tarjeta se angosta, primero salen los nombres de los niveles de los ejes y después los de las zonas */
+.mapa{container-type:inline-size;}
+@container (max-width:500px){
+  .heat{border-spacing:4px;}
+  .heat td.c{width:58px;}
+  .heat th .nm{display:none;}
+}
+@container (max-width:380px){
+  .heat{border-spacing:3px;}
+  .heat td.c{width:48px;height:46px;padding:2px;}
+  .zn{display:none;}
+  .heat th{padding:0 3px;font-size:11px;}
+}
 @media (max-width:620px){.form{grid-template-columns:1fr 1fr;} .form .nombre{grid-column:1/-1;}}
 /* En celular el mapa se compacta: sin nombres de zona dentro de las celdas ni nombres de los niveles en los ejes */
 @media (max-width:520px){
@@ -171,7 +188,22 @@ footer{border-top:1px solid var(--line);}
   .lista td.mag{white-space:normal;}
   .combo{display:block;margin:3px 0 0;}
 }
+
+/* El formulario también responde al ancho de su tarjeta: con poco espacio, los desplegables bajan a su propia fila
+   y muestran completo su texto más largo («1 · Insignificante») sin tocar la flecha */
+.cols > .card{container-type:inline-size;}
+@container (max-width:480px){.form{grid-template-columns:1fr 1fr;} .form .nombre{grid-column:1/-1;}}
+@container (max-width:340px){.form{grid-template-columns:1fr;}}
+
+/* Dentro del visor del portafolio la cabecera oscura sobra: el visor ya muestra el nombre de la herramienta.
+   Se oculta solo a la vista; el título sigue disponible para los lectores de pantalla */
+.en-visor .app-header{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+.en-visor .toast{top:16px;}
 </style>
+<script>
+/* Abierta dentro de un iframe (el visor del portafolio), la herramienta oculta su cabecera; abierta por su URL, la conserva */
+if (window.self !== window.top) document.documentElement.classList.add('en-visor');
+</script>
 </head>
 <body>
 
@@ -180,7 +212,7 @@ footer{border-top:1px solid var(--line);}
     <span class="logo" aria-hidden="true">GMMG</span>
     <span class="sep" aria-hidden="true"></span>
     <div>
-      <h1 class="app-name">Matriz de Riesgos de Procesos</h1>
+      <h1 class="app-name">Registro de Riesgos y Mapa de Calor</h1>
       <p class="app-tag">La magnitud se asigna por combinación, no por una fórmula</p>
     </div>
   </div>
@@ -208,7 +240,7 @@ footer{border-top:1px solid var(--line);}
       <div class="lista" id="lista"></div>
     </section>
 
-    <section class="card" aria-labelledby="t-mapa">
+    <section class="card mapa" aria-labelledby="t-mapa">
       <h2 id="t-mapa">Mapa de calor</h2>
       <p class="hint">Filas: probabilidad. Columnas: impacto. El número indica cuántos riesgos caen en cada combinación; pase el cursor
         sobre la celda para ver cuáles.</p>

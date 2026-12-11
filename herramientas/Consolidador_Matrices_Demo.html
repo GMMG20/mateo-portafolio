@@ -133,6 +133,17 @@ html[data-tema="oscuro"] .kpi .v{color:#93C5FD;}
 /* ===== Versión demo: estilos agregados ===== */
 .demo-tag{display:inline-block;background:var(--pf-yellow);color:#000F47;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;}
 .header-actions{flex-wrap:wrap;justify-content:flex-end;align-items:center;}
+/* La cabecera pasa a dos filas cuando no cabe: el nombre y su subtítulo conservan su ancho y los botones bajan a la
+   segunda fila, en lugar de apretar el texto hasta partirlo palabra por palabra */
+.app-header{flex-wrap:wrap;row-gap:10px;}
+.hdr-titulos{flex:1 0 auto;max-width:100%;min-width:0;}
+.app-name,.app-tag{text-wrap:balance;}
+@media (max-width:640px){
+  .app-header{padding:10px 14px;}
+  .app-header .sep{display:none;}
+  .hdr-titulos{flex:1 1 0;}
+  .header-actions{flex-basis:100%;justify-content:flex-start;margin-left:0;}
+}
 .save-state{color:rgba(255,255,255,.7);font-size:11px;margin-right:4px;}
 .demo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
 .btn-demo{background:var(--pf-blue);color:#fff;border:none;padding:9px 16px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:600;}
@@ -256,7 +267,7 @@ html[data-tema="oscuro"] .bridge h4{color:#93C5FD;}
 <div class="app-header">
   <span class="logo-personal" role="img" aria-label="GMMG">GMMG</span>
   <div class="sep"></div>
-  <div>
+  <div class="hdr-titulos">
     <div class="app-name">Consolidador de Matrices de Riesgos <span class="demo-tag">Versión demo</span></div>
     <div class="app-tag">Unifica matrices en distintos formatos en una sola estructura</div>
   </div>

@@ -151,7 +151,7 @@ footer{border-top:1px solid var(--line);}
 .op-flecha{display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--faint);}
 /* Barra de umbrales a escala: va de 0 al 125 % del apetito */
 .term{display:flex;height:34px;margin-top:20px;border-radius:var(--radius-sm);overflow:hidden;font-size:12px;font-weight:700;}
-.term div{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.term div{display:flex;align-items:center;justify-content:center;column-gap:.3em;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .term .v{background:var(--r-bajo);color:var(--ink);}
 .term .a{background:var(--r-mod);color:var(--ink);}
 .term .r{background:var(--r-ext);color:#fff;}
@@ -170,7 +170,16 @@ footer{border-top:1px solid var(--line);}
   .term{font-size:11px;}
   .term .lg{display:none;}   /* en celular la barra muestra solo los umbrales; la frase de abajo da el detalle */
 }
+
+/* Dentro del visor del portafolio la cabecera oscura sobra: el visor ya muestra el nombre de la herramienta.
+   Se oculta solo a la vista; el título sigue disponible para los lectores de pantalla */
+.en-visor .app-header{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+.en-visor .toast{top:16px;}
 </style>
+<script>
+/* Abierta dentro de un iframe (el visor del portafolio), la herramienta oculta su cabecera; abierta por su URL, la conserva */
+if (window.self !== window.top) document.documentElement.classList.add('en-visor');
+</script>
 </head>
 <body>
 
